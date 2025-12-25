@@ -14,7 +14,9 @@ CREATE TABLE users (
     username VARCHAR(50) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(100) NOT NULL,
-    role VARCHAR(10) NOT NULL CHECK (role IN ('lecturer', 'student')),
+    email VARCHAR(100) UNIQUE NOT NULL,
+    id_number VARCHAR(50) UNIQUE,
+    role VARCHAR(10) NOT NULL CHECK (role IN ('lecturer', 'student', 'admin')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 

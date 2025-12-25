@@ -17,11 +17,9 @@ if (!$db_conn) {
 }
 
 // --- Define Users to Seed ---
-// [username, plain_password, full_name, role]
+// [username, plain_password, full_name, role, email, id_number]
 $users_to_seed = [
-    ['lecturer1', 'pass123', 'Dr. Alan Turing', 'lecturer'],
-    ['student1', 'pass123', 'Ada Lovelace', 'student'],
-    ['student2', 'pass123', 'Grace Hopper', 'student']
+    ['admin', 'admin123', 'Site Administrator', 'admin', 'admin@example.com', null]
 ];
 
 // --- Seeding Logic ---
@@ -30,13 +28,15 @@ foreach ($users_to_seed as $userData) {
     $plain_password = $userData[1];
     $full_name = $userData[2];
     $role = $userData[3];
+    $email = $userData[4];
+    $id_number = $userData[5];
 
     // 1. Check if user already exists
-    $check_sql = "SELECT user_id FROM users WHERE username = $1";
-    $check_result = pg_query_params($db_conn, $check_sql, [$username]);
+    $check_sql = "SELECT user_id FROM users WHERE username = $1 OR email = $2";
+    $check_result = pg_query_params($db_conn, $check_sql, [$username, $email]);
 
     if (pg_num_rows($check_result) > 0) {
-        echo "User '{$username}' already exists. Skipping.\n";
+        echo "User with username '{$username}' or email '{$email}' already exists. Skipping.\n";
         continue; // Skip to the next user
     }
 
@@ -48,8 +48,9 @@ foreach ($users_to_seed as $userData) {
     }
 
     // 3. Insert the new user into the database
-    $insert_sql = "INSERT INTO users (username, password_hash, full_name, role) VALUES ($1, $2, $3, $4)";
-    $insert_result = pg_query_params($db_conn, $insert_sql, [$username, $password_hash, $full_name, $role]);
+    $insert_sql = "INSERT INTO users (username, password_hash, full_name, role, email, id_number) VALUES ($1, $2, $3, $4, $5, $6)";
+    $params = [$username, $password_hash, $full_name, $role, $email, $id_number];
+    $insert_result = pg_query_params($db_conn, $insert_sql, $params);
 
     if ($insert_result) {
         echo "Successfully created user: '{$username}'.\n";
