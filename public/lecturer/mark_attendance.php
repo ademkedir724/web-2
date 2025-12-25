@@ -37,25 +37,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
     if (!$post_subject_id || empty($post_attendance_date) || empty($student_statuses)) {
         $error = "Invalid form submission. Please ensure all fields are selected.";
     } else {
-        // Validate subject belongs to lecturer (security check)
-        $is_lecturer_subject = false;
-        foreach ($lecturer_subjects as $sub) {
-            if ((int)$sub['subject_id'] === $post_subject_id) {
-                $is_lecturer_subject = true;
-                break;
+        // --- Validation Layer ---
+        // 1. Get a definitive list of enrolled students for this subject from the DB
+        $enrolled_sql = "SELECT user_id FROM users u JOIN enrollments e ON u.user_id = e.student_id WHERE e.subject_id = $1";
+        $enrolled_result = pg_query_params($db_conn, $enrolled_sql, [$post_subject_id]);
+        $enrolled_student_ids = array_column(pg_fetch_all($enrolled_result), 'user_id');
+
+        $valid_statuses = ['Present', 'Absent', 'Late'];
+        $validated_statuses = [];
+
+        // 2. Loop through submitted data and validate it against the definitive list
+        foreach ($student_statuses as $student_id => $status) {
+            $student_id_int = (int)$student_id;
+            // Check if the submitted student ID is actually enrolled
+            if (!in_array($student_id_int, $enrolled_student_ids, true)) {
+                $error = "Invalid submission: Contains data for a student not enrolled in this class.";
+                break; // Halt on first invalid student
             }
+            // Check if the status is one of the allowed values
+            if (!in_array($status, $valid_statuses, true)) {
+                $error = "Invalid submission: Status '{$status}' is not a valid option.";
+                break; // Halt on first invalid status
+            }
+            $validated_statuses[$student_id_int] = $status;
         }
 
-        if (!$is_lecturer_subject) {
-            $error = "Unauthorized attempt to mark attendance for a subject you do not teach.";
-        } else {
+        // 3. Ensure all enrolled students were accounted for in the submission
+        if (!$error && count($validated_statuses) !== count($enrolled_student_ids)) {
+            $error = "Invalid submission: Not all students were assigned an attendance status.";
+        }
+        // --- End Validation Layer ---
+
+        if (!$error) {
             // Check for existing attendance records for this subject and date
             $check_attendance_sql = "SELECT attendance_id FROM attendance WHERE subject_id = $1 AND attendance_date = $2";
             $check_attendance_result = pg_query_params($db_conn, $check_attendance_sql, [$post_subject_id, $post_attendance_date]);
 
             if (pg_num_rows($check_attendance_result) > 0) {
                 $error = "Attendance has already been marked for this subject on " . htmlspecialchars($post_attendance_date) . ".";
-                // In a real application, you might offer an option to 'edit' attendance here.
             } elseif (strtotime($post_attendance_date) > strtotime(date('Y-m-d'))) {
                 $error = "Cannot mark attendance for a future date.";
             } else {
@@ -63,7 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
                 pg_query($db_conn, "BEGIN");
                 $all_inserted = true;
 
-                foreach ($student_statuses as $student_id => $status) {
+                // Use the validated data array
+                foreach ($validated_statuses as $student_id => $status) {
                     $insert_sql = "INSERT INTO attendance (subject_id, student_id, attendance_date, status) VALUES ($1, $2, $3, $4)";
                     $insert_result = pg_query_params($db_conn, $insert_sql, [$post_subject_id, $student_id, $post_attendance_date, $status]);
 
