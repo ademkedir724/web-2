@@ -46,21 +46,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<h1>Create New Subject</h1>
+<div class="content-card">
+    <h1>Create New Subject</h1>
 
-<form action="create_subject.php" method="POST">
-    <div>
-        <label for="subject_name">Subject Name:</label>
-        <input type="text" id="subject_name" name="subject_name" required value="<?php echo htmlspecialchars($_POST['subject_name'] ?? ''); ?>">
-    </div>
-    <br>
-    <div>
-        <label for="subject_code">Subject Code:</label>
-        <input type="text" id="subject_code" name="subject_code" required value="<?php echo htmlspecialchars($_POST['subject_code'] ?? ''); ?>">
-    </div>
-    <br>
-    <button type="submit">Create Subject</button>
-</form>
+    <form action="create_subject.php" method="POST">
+        <div>
+            <label for="subject_name">Subject Name:</label>
+            <input type="text" id="subject_name" name="subject_name" required value="<?php echo htmlspecialchars($_POST['subject_name'] ?? ''); ?>">
+        </div>
+        <br>
+        <div>
+            <label for="subject_code">Subject Code:</label>
+            <input type="text" id="subject_code" name="subject_code" required value="<?php echo htmlspecialchars($_POST['subject_code'] ?? ''); ?>">
+        </div>
+        <br>
+        <button type="submit" class="button-primary">Create Subject</button>
+    </form>
+</div>
 
 <?php
 require_once __DIR__ . '/../../includes/footer.php';

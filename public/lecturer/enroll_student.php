@@ -81,35 +81,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
 }
 ?>
 
-<h1>Enroll Student in Subject</h1>
+<div class="content-card">
+    <h1>Enroll Student in Subject</h1>
 
-<?php if ($error): ?>
-    <p style="color: red;"><?php echo htmlspecialchars($error); ?></p>
-<?php endif; ?>
+    <?php if ($error): ?>
+        <p class="message error"><?php echo htmlspecialchars($error); ?></p>
+    <?php endif; ?>
 
-<?php if (!$lecturer_subjects): ?>
-    <p style="color: orange;">You must create subjects before you can enroll students. <a href="create_subject.php">Create Subject</a></p>
-<?php else: ?>
-    <form action="enroll_student.php" method="POST">
-        <div>
-            <label for="subject_id">Select Subject:</label>
-            <select id="subject_id" name="subject_id" required>
-                <?php foreach ($lecturer_subjects as $subject): ?>
-                    <option value="<?php echo htmlspecialchars($subject['subject_id']); ?>">
-                        <?php echo htmlspecialchars("{$subject['subject_code']} - {$subject['subject_name']}"); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <br>
-        <div>
-            <label for="student_username">Student Username:</label>
-            <input type="text" id="student_username" name="student_username" required value="<?php echo htmlspecialchars($_POST['student_username'] ?? ''); ?>">
-        </div>
-        <br>
-        <button type="submit">Enroll Student</button>
-    </form>
-<?php endif; ?>
+    <?php if (!$lecturer_subjects): ?>
+        <p class="message orange">You must create subjects before you can enroll students. <a href="create_subject.php">Create Subject</a></p>
+    <?php else: ?>
+        <form action="enroll_student.php" method="POST">
+            <div>
+                <label for="subject_id">Select Subject:</label>
+                <select id="subject_id" name="subject_id" required>
+                    <?php foreach ($lecturer_subjects as $subject): ?>
+                        <option value="<?php echo htmlspecialchars($subject['subject_id']); ?>">
+                            <?php echo htmlspecialchars("{$subject['subject_code']} - {$subject['subject_name']}"); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label for="student_username">Student Username:</label>
+                <input type="text" id="student_username" name="student_username" required value="<?php echo htmlspecialchars($_POST['student_username'] ?? ''); ?>">
+            </div>
+            <button type="submit" class="button-primary">Enroll Student</button>
+        </form>
+    <?php endif; ?>
+</div>
 
 <?php
 require_once __DIR__ . '/../../includes/footer.php';

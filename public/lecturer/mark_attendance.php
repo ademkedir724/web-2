@@ -77,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
 
             if (pg_num_rows($check_attendance_result) > 0) {
                 $error = "Attendance has already been marked for this subject on " . htmlspecialchars($post_attendance_date) . ".";
+                // In a real application, you might offer an option to 'edit' attendance here.
             } elseif (strtotime($post_attendance_date) > strtotime(date('Y-m-d'))) {
                 $error = "Cannot mark attendance for a future date.";
             } else {
@@ -118,116 +119,106 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
 
 ?>
 
-<h1>Mark Attendance</h1>
+<div class="content-card">
+    <h1>Mark Attendance</h1>
 
-<?php
-// Display messages from session
-if (isset($_SESSION['message'])) {
-    echo '<p style="color: green;">' . htmlspecialchars($_SESSION['message']) . '</p>';
-    unset($_SESSION['message']);
-}
-if (isset($_SESSION['error'])) {
-    echo '<p style="color: red;">' . htmlspecialchars($_SESSION['error']) . '</p>';
-    unset($_SESSION['error']);
-}
-?>
+    <form action="mark_attendance.php" method="GET">
+        <div>
+            <label for="subject_id">Select Subject:</label>
+            <select id="subject_id" name="subject_id" required>
+                <option value="">-- Select Subject --</option>
+                <?php if ($lecturer_subjects): ?>
+                    <?php foreach ($lecturer_subjects as $subject): ?>
+                        <option value="<?php echo htmlspecialchars($subject['subject_id']); ?>"
+                                <?php echo ((int)$selected_subject_id === (int)$subject['subject_id']) ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars("{$subject['subject_code']} - {$subject['subject_name']}"); ?>
+                        </option>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </select>
+        </div>
+        <div>
+            <label for="attendance_date">Date:</label>
+            <input type="date" id="attendance_date" name="attendance_date" required value="<?php echo htmlspecialchars($selected_date); ?>" max="<?php echo date('Y-m-d'); ?>">
+        </div>
+        <button type="submit" class="button-primary">Select Subject & Date</button>
+    </form>
 
-<form action="mark_attendance.php" method="GET">
-    <div>
-        <label for="subject_id">Select Subject:</label>
-        <select id="subject_id" name="subject_id" required>
-            <option value="">-- Select Subject --</option>
-            <?php if ($lecturer_subjects): ?>
-                <?php foreach ($lecturer_subjects as $subject): ?>
-                    <option value="<?php echo htmlspecialchars($subject['subject_id']); ?>"
-                            <?php echo ((int)$selected_subject_id === (int)$subject['subject_id']) ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars("{$subject['subject_code']} - {$subject['subject_name']}"); ?>
-                    </option>
-                <?php endforeach; ?>
-            <?php endif; ?>
-        </select>
-    </div>
-    <br>
-    <div>
-        <label for="attendance_date">Date:</label>
-        <input type="date" id="attendance_date" name="attendance_date" required value="<?php echo htmlspecialchars($selected_date); ?>" max="<?php echo date('Y-m-d'); ?>">
-    </div>
-    <br>
-    <button type="submit">Select Subject & Date</button>
-</form>
+    <?php
+    // Display student list for attendance marking if a subject and date are selected
+    if ($selected_subject_id && $selected_date && !$error) {
+        // Fetch students enrolled in the selected subject
+        $students_sql = "
+            SELECT u.user_id, u.full_name, u.username
+            FROM users u
+            JOIN enrollments e ON u.user_id = e.student_id
+            WHERE e.subject_id = $1 AND u.role = 'student'
+            ORDER BY u.full_name";
+        $students_result = pg_query_params($db_conn, $students_sql, [$selected_subject_id]);
+        $enrolled_students = pg_fetch_all($students_result);
 
-<?php
-// Display student list for attendance marking if a subject and date are selected
-if ($selected_subject_id && $selected_date && !$error) {
-    // Fetch students enrolled in the selected subject
-    $students_sql = "
-        SELECT u.user_id, u.full_name, u.username
-        FROM users u
-        JOIN enrollments e ON u.user_id = e.student_id
-        WHERE e.subject_id = $1 AND u.role = 'student'
-        ORDER BY u.full_name";
-    $students_result = pg_query_params($db_conn, $students_sql, [$selected_subject_id]);
-    $enrolled_students = pg_fetch_all($students_result);
+        if ($enrolled_students) {
+            // Check if attendance already marked for this subject and date
+            $check_attendance_sql = "SELECT attendance_id FROM attendance WHERE subject_id = $1 AND attendance_date = $2";
+            $check_attendance_result = pg_query_params($db_conn, $check_attendance_sql, [$selected_subject_id, $selected_date]);
 
-    if ($enrolled_students) {
-        // Check if attendance already marked for this subject and date
-        $check_attendance_sql = "SELECT attendance_id FROM attendance WHERE subject_id = $1 AND attendance_date = $2";
-        $check_attendance_result = pg_query_params($db_conn, $check_attendance_sql, [$selected_subject_id, $selected_date]);
-
-        if (pg_num_rows($check_attendance_result) > 0) {
-            echo '<p style="color: red;">Attendance has already been marked for this subject on ' . htmlspecialchars($selected_date) . '. You cannot resubmit.</p>';
-            echo '<p><a href="mark_attendance.php">Mark attendance for another day/subject.</a></p>';
-        } else {
-            ?>
-            <hr>
-            <h2>Mark Attendance for
-                <?php
-                foreach ($lecturer_subjects as $subject) {
-                    if ((int)$subject['subject_id'] === (int)$selected_subject_id) {
-                        echo htmlspecialchars("{$subject['subject_name']} ({$subject['subject_code']})");
-                        break;
-                    }
-                }
+            if (pg_num_rows($check_attendance_result) > 0) {
+                echo '<p class="message error">Attendance has already been marked for this subject on ' . htmlspecialchars($selected_date) . '. You cannot resubmit.</p>';
+                echo '<p><a href="mark_attendance.php">Mark attendance for another day/subject.</a></p>';
+            } else {
                 ?>
-                on <?php echo htmlspecialchars($selected_date); ?>
-            </h2>
-            <form action="mark_attendance.php" method="POST">
-                <input type="hidden" name="subject_id" value="<?php echo htmlspecialchars($selected_subject_id); ?>">
-                <input type="hidden" name="attendance_date" value="<?php echo htmlspecialchars($selected_date); ?>">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Student Name</th>
-                            <th>Username</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($enrolled_students as $student): ?>
+                <hr>
+                <h2>Mark Attendance for
+                    <?php
+                    foreach ($lecturer_subjects as $subject) {
+                        if ((int)$subject['subject_id'] === (int)$selected_subject_id) {
+                            echo htmlspecialchars("{$subject['subject_name']} ({$subject['subject_code']})");
+                            break;
+                        }
+                    }
+                    ?>
+                    on <?php echo htmlspecialchars($selected_date); ?>
+                </h2>
+                <form action="mark_attendance.php" method="POST">
+                    <input type="hidden" name="subject_id" value="<?php echo htmlspecialchars($selected_subject_id); ?>">
+                    <input type="hidden" name="attendance_date" value="<?php echo htmlspecialchars($selected_date); ?>">
+                    <table>
+                        <thead>
                             <tr>
-                                <td><?php echo htmlspecialchars($student['full_name']); ?></td>
-                                <td><?php echo htmlspecialchars($student['username']); ?></td>
-                                <td>
-                                    <label><input type="radio" name="student_status[<?php echo $student['user_id']; ?>]" value="Present" required> Present</label>
-                                    <label><input type="radio" name="student_status[<?php echo $student['user_id']; ?>]" value="Absent"> Absent</label>
-                                    <label><input type="radio" name="student_status[<?php echo $student['user_id']; ?>]" value="Late"> Late</label>
-                                </td>
+                                <th>Student Name</th>
+                                <th>Username</th>
+                                <th>Status</th>
                             </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-                <br>
-                <button type="submit">Submit Attendance</button>
-            </form>
-            <?php
+                        </thead>
+                        <tbody>
+                            <?php foreach ($enrolled_students as $student): ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($student['full_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($student['username']); ?></td>
+                                    <td>
+                                        <div class="status-pills">
+                                        <label><input type="radio" name="student_status[<?php echo $student['user_id']; ?>]" value="Present" required><span>Present</span></label>
+                                        <label><input type="radio" name="student_status[<?php echo $student['user_id']; ?>]" value="Absent"><span>Absent</span></label>
+                                        <label><input type="radio" name="student_status[<?php echo $student['user_id']; ?>]" value="Late"><span>Late</span></label>
+                                    </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <br>
+                    <button type="submit" class="button-primary">Submit Attendance</button>
+                </form>
+                <?php
+            }
+        } else {
+            echo '<p class="message orange">No students are enrolled in this subject yet. Please <a href="enroll_student.php">enroll students</a> first.</p>';
         }
-    } else {
-        echo '<p style="color: orange;">No students are enrolled in this subject yet. Please <a href="enroll_student.php">enroll students</a> first.</p>';
+    } else if ($selected_subject_id && $selected_date && $error) {
+        // Error already displayed at the top.
     }
-} else if ($selected_subject_id && $selected_date && $error) {
-    // Error already displayed at the top.
-}
-?>
+    ?>
+</div>
 
 <?php
 require_once __DIR__ . '/../../includes/footer.php';

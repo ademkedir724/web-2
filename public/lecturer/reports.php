@@ -63,60 +63,64 @@ if ($selected_subject_id) {
 }
 ?>
 
-<h1>Attendance Reports</h1>
+<div class="content-card">
+    <h1>Attendance Reports</h1>
 
-<form action="reports.php" method="GET">
-    <label for="subject_id">Select a Subject to Generate Report:</label>
-    <select id="subject_id" name="subject_id" onchange="this.form.submit()">
-        <option value="">-- Select Subject --</option>
-        <?php if ($lecturer_subjects): ?>
-            <?php foreach ($lecturer_subjects as $subject): ?>
-                <option value="<?php echo htmlspecialchars($subject['subject_id']); ?>"
-                        <?php echo ((int)$selected_subject_id === (int)$subject['subject_id']) ? 'selected' : ''; ?>>
-                    <?php echo htmlspecialchars("{$subject['subject_code']} - {$subject['subject_name']}"); ?>
-                </option>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </select>
-</form>
+    <form action="reports.php" method="GET">
+        <div>
+            <label for="subject_id">Select a Subject to Generate Report:</label>
+            <select id="subject_id" name="subject_id" onchange="this.form.submit()">
+                <option value="">-- Select Subject --</option>
+                <?php if ($lecturer_subjects): ?>
+                    <?php foreach ($lecturer_subjects as $subject): ?>
+                        <option value="<?php echo htmlspecialchars($subject['subject_id']); ?>"
+                                <?php echo ((int)$selected_subject_id === (int)$subject['subject_id']) ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars("{$subject['subject_code']} - {$subject['subject_name']}"); ?>
+                        </option>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </select>
+        </div>
+    </form>
 
-<?php if ($selected_subject_id && $subject_info): ?>
-    <hr>
-    <h2>Report for <?php echo htmlspecialchars($subject_info['subject_name']); ?></h2>
+    <?php if ($selected_subject_id && $subject_info): ?>
+        <hr>
+        <h2>Report for <?php echo htmlspecialchars($subject_info['subject_name']); ?></h2>
 
-    <?php if (empty($report_data)): ?>
-        <p>No students are enrolled in this subject, or no attendance has been marked yet.</p>
-    <?php else: 
-        // Get total classes held from the first row (it's the same for all)
-        $total_classes_held = $report_data[0]['total_classes_held'];
-    ?>
-        <h3>Summary</h3>
-        <p><strong>Total Classes Held:</strong> <?php echo (int)$total_classes_held; ?></p>
-        <p><strong>Total Students Enrolled:</strong> <?php echo count($report_data); ?></p>
-        
-        <h3>Student Breakdown</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Student Name</th>
-                    <th>Username</th>
-                    <th>Attended Classes</th>
-                    <th>Attendance Percentage</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($report_data as $student_row): ?>
+        <?php if (empty($report_data)): ?>
+            <p class="message orange">No students are enrolled in this subject, or no attendance has been marked yet.</p>
+        <?php else: 
+            // Get total classes held from the first row (it's the same for all)
+            $total_classes_held = $report_data[0]['total_classes_held'];
+        ?>
+            <h3>Summary</h3>
+            <p><strong>Total Classes Held:</strong> <?php echo (int)$total_classes_held; ?></p>
+            <p><strong>Total Students Enrolled:</strong> <?php echo count($report_data); ?></p>
+            
+            <h3>Student Breakdown</h3>
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo htmlspecialchars($student_row['full_name']); ?></td>
-                        <td><?php echo htmlspecialchars($student_row['username']); ?></td>
-                        <td><?php echo htmlspecialchars($student_row['attended_classes']); ?> / <?php echo (int)$total_classes_held; ?></td>
-                        <td><?php echo number_format((float)$student_row['attendance_percentage'], 2); ?>%</td>
+                        <th>Student Name</th>
+                        <th>Username</th>
+                        <th>Attended Classes</th>
+                        <th>Attendance Percentage</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($report_data as $student_row): ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($student_row['full_name']); ?></td>
+                            <td><?php echo htmlspecialchars($student_row['username']); ?></td>
+                            <td><?php echo htmlspecialchars($student_row['attended_classes']); ?> / <?php echo (int)$total_classes_held; ?></td>
+                            <td><?php echo number_format((float)$student_row['attendance_percentage'], 2); ?>%</td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
     <?php endif; ?>
-<?php endif; ?>
+</div>
 
 
 <?php

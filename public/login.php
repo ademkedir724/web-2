@@ -1,7 +1,7 @@
 <?php
 /**
  * public/login.php
- * 
+ *
  * Login page for all users.
  * Processes login credentials and redirects on success.
  */
@@ -13,10 +13,12 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // If user is already logged in, redirect them to their dashboard.
 if (isset($_SESSION['user_id'])) {
-    if ($_SESSION['role'] === 'lecturer') {
-        header('Location: lecturer/dashboard.php');
+    if ($_SESSION['role'] === 'admin') {
+        header('Location: /admin/dashboard.php');
+    } elseif ($_SESSION['role'] === 'lecturer') {
+        header('Location: /lecturer/dashboard.php');
     } else {
-        header('Location: student/dashboard.php');
+        header('Location: /student/dashboard.php');
     }
     exit();
 }
@@ -69,33 +71,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Include a simple header for the page.
-// In a real app, this would be a full HTML header.
-echo '<h1>Attendance Management System</h1>';
-echo '<h2>Login</h2>';
-
-// Display login status messages (e.g., from logout or session expiry).
-if (isset($_GET['status']) && $_GET['status'] === 'logged_out') {
-    echo '<p style="color: green;">You have been successfully logged out.</p>';
-}
-if (isset($_GET['error']) && $_GET['error'] === 'not_logged_in') {
-    echo '<p style="color: red;">You must be logged in to view that page.</p>';
-}
-if ($error_message) {
-    echo '<p style="color: red;">' . htmlspecialchars($error_message) . '</p>';
-}
+// --- Start HTML Output ---
+require_once __DIR__ . '/../includes/header.php'; // Include the header
 ?>
 
-<form action="login.php" method="POST">
-    <div>
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" required>
-    </div>
-    <br>
-    <div>
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" required>
-    </div>
-    <br>
-    <button type="submit">Login</button>
-</form>
+<div class="content-card">
+    <h1>Attendance Management System</h1>
+    <h2>Login</h2>
+
+    <?php
+    // Display login status messages (e.g., from logout or session expiry).
+    if (isset($_GET['status']) && $_GET['status'] === 'logged_out') {
+        echo '<p class="message success">You have been successfully logged out.</p>';
+    }
+    if (isset($_GET['error']) && $_GET['error'] === 'not_logged_in') {
+        echo '<p class="message error">You must be logged in to view that page.</p>';
+    }
+    if ($error_message) {
+        echo '<p class="message error">' . htmlspecialchars($error_message) . '</p>';
+    }
+    ?>
+
+    <form action="login.php" method="POST">
+        <div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="button-primary">Login</button>
+    </form>
+</div>
+
+<?php
+require_once __DIR__ . '/../includes/footer.php'; // Include the footer
+?>
