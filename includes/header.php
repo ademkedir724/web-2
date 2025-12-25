@@ -10,7 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Attendance System</title>
-    <link rel="stylesheet" href="/public/css/main.css">
+    <link rel="stylesheet" href="/css/main.css">
 </head>
 <body>
     <header>
@@ -18,14 +18,14 @@ if (session_status() === PHP_SESSION_NONE) {
             <a href="/">Home</a>
             <?php if (isset($_SESSION['user_id'])): ?>
                 <?php if ($_SESSION['role'] === 'lecturer'): ?>
-                    <a href="/public/lecturer/dashboard.php">Lecturer Dashboard</a>
-                    <a href="/public/lecturer/create_subject.php">Create Subject</a>
+                    <a href="/lecturer/dashboard.php">Lecturer Dashboard</a>
+                    <a href="/lecturer/create_subject.php">Create Subject</a>
                 <?php elseif ($_SESSION['role'] === 'student'): ?>
-                    <a href="/public/student/dashboard.php">Student Dashboard</a>
+                    <a href="/student/dashboard.php">Student Dashboard</a>
                 <?php endif; ?>
-                <a href="/public/logout.php">Logout (<?php echo htmlspecialchars($_SESSION['username']); ?>)</a>
+                <a href="/logout.php">Logout (<?php echo htmlspecialchars($_SESSION['username']); ?>)</a>
             <?php else: ?>
-                <a href="/public/login.php">Login</a>
+                <a href="/login.php">Login</a>
             <?php endif; ?>
         </nav>
     </header>

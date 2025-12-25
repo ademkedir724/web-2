@@ -41,7 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
         // 1. Get a definitive list of enrolled students for this subject from the DB
         $enrolled_sql = "SELECT user_id FROM users u JOIN enrollments e ON u.user_id = e.student_id WHERE e.subject_id = $1";
         $enrolled_result = pg_query_params($db_conn, $enrolled_sql, [$post_subject_id]);
-        $enrolled_student_ids = array_column(pg_fetch_all($enrolled_result), 'user_id');
+        // BUG FIX: The student IDs from the database are strings, so we cast them to integers
+        // to ensure the strict type comparison below works correctly (integer vs. integer).
+        $enrolled_student_ids = array_map('intval', array_column(pg_fetch_all($enrolled_result), 'user_id'));
 
         $valid_statuses = ['Present', 'Absent', 'Late'];
         $validated_statuses = [];
