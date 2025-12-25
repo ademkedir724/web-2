@@ -53,6 +53,7 @@ if ($total_classes_held > 0) {
 ?>
 
 <h1>Attendance History</h1>
+<div style="margin-bottom: 1.5rem;"><button onclick="history.back()" class="button-secondary">&laquo; Go Back</button></div>
 <h2><?php echo htmlspecialchars($subject_info['subject_name'] . ' (' . $subject_info['subject_code'] . ')'); ?></h2>
 
 <div class="statistics-summary">

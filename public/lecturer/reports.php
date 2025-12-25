@@ -65,6 +65,7 @@ if ($selected_subject_id) {
 
 <div class="content-card">
     <h1>Attendance Reports</h1>
+<div style="margin-bottom: 1.5rem;"><button onclick="history.back()" class="button-secondary">&laquo; Go Back</button></div>
 
     <form action="reports.php" method="GET">
         <div>

@@ -121,6 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
 
 <div class="content-card">
     <h1>Mark Attendance</h1>
+<div style="margin-bottom: 1.5rem;"><button onclick="history.back()" class="button-secondary">&laquo; Go Back</button></div>
 
     <form action="mark_attendance.php" method="GET">
         <div>

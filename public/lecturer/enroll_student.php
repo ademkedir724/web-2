@@ -83,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
 
 <div class="content-card">
     <h1>Enroll Student in Subject</h1>
+<div style="margin-bottom: 1.5rem;"><button onclick="history.back()" class="button-secondary">&laquo; Go Back</button></div>
 
     <?php if ($error): ?>
         <p class="message error"><?php echo htmlspecialchars($error); ?></p>
