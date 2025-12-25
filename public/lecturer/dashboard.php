@@ -14,7 +14,6 @@ require_once __DIR__ . '/../../includes/header.php';
     <li><a href="create_subject.php">Create New Subject</a></li>
     <li><a href="enroll_student.php">Enroll Students in Subject</a></li>
     <li><a href="mark_attendance.php">Mark Attendance</a></li>
-    <li><a href="mark_attendance.php">Mark Attendance</a></li>
     <li><a href="reports.php">View Attendance Reports</a></li>
 </ul>
 
