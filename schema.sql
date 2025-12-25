@@ -38,7 +38,7 @@ CREATE TABLE enrollments (
     enrollment_id SERIAL PRIMARY KEY,
     student_id INT NOT NULL,
     subject_id INT NOT NULL,
-    enrollment_date TIMESTAMP WITH TIMEZONE DEFAULT CURRENT_TIMESTAMP,
+    enrollment_date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_student
         FOREIGN KEY(student_id) 
         REFERENCES users(user_id)

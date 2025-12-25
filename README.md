@@ -7,6 +7,7 @@ This project is a complete, web-based Attendance Management System built as part
 ### 1.1. Features
 
 **Lecturer Role:**
+
 - Secure login and session management.
 - Create and manage subjects.
 - Enroll students into specific subjects.
@@ -15,6 +16,7 @@ This project is a complete, web-based Attendance Management System built as part
 - View detailed attendance reports, including per-student percentages.
 
 **Student Role:**
+
 - Secure login and session management.
 - View a dashboard of all enrolled subjects.
 - See a summary attendance percentage for each subject on the dashboard.
@@ -48,8 +50,7 @@ The structure physically isolates web-accessible content from the underlying cod
 |   |-- index.php        # Main entry point (though most traffic goes to login.php).
 |   `-- login.php        # Login page.
 |
-|-- create_hash.php      # Helper script to generate password hashes.
-|-- seed.sql             # Helper script to insert initial users into the database.
+|-- seed.php             # A PHP script to seed the database with initial users.
 `-- schema.sql           # The complete database schema for PostgreSQL.
 ```
 
@@ -84,11 +85,12 @@ Security was a primary consideration during development. The application defends
 Follow these steps to get the application running locally.
 
 **1. Prerequisites:**
-   Install PHP, the PostgreSQL driver, and the PostgreSQL client:
-   ```bash
-   sudo apt update
-   sudo apt install php-cli php-pgsql postgresql-client
-   ```
+Install PHP, the PostgreSQL driver, and the PostgreSQL client:
+
+```bash
+sudo apt update
+sudo apt install php-cli php-pgsql postgresql-client
+```
 
 **2. Configure Database:**
    - **Set Environment Variables**: In your terminal, export your Neon database credentials.
@@ -99,23 +101,24 @@ Follow these steps to get the application running locally.
      export DB_USER='neondb_owner'
      export DB_PASS='npg_7hsLVKf8NAoW'
      ```
-   - **Create Tables**: Run the `schema.sql` script.
+   - **Create Tables**: Run the `schema.sql` script to create the database structure.
      ```bash
-     psql "postgres://<user>:<pass>@<host>/<db>?sslmode=require" -f schema.sql
+     psql "postgres://neondb_owner:npg_7hsLVKf8NAoW@ep-empty-shape-a41xw7ru-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require" -f schema.sql
      ```
-   - **Seed Users**: Run the `seed.sql` script to create the initial `lecturer1` and `student1` users (password: `pass123`).
+   - **Seed Users**: Run the `seed.php` script to populate the database with initial users. This script will hash passwords and insert the users safely.
      ```bash
-     psql "postgres://<user>:<pass>@<host>/<db>?sslmode=require" -f seed.sql
+     php seed.php
      ```
 
 **3. Run the Server:**
-   Navigate to the project's root directory and run the PHP built-in server.
-   ```bash
-   php -S localhost:8000 -t public
-   ```
+Navigate to the project's root directory and run the PHP built-in server.
+
+```bash
+php -S localhost:8000 -t public
+```
 
 **4. Access the Application:**
-   Open your browser and go to `http://localhost:8000/login.php`.
+Open your browser and go to `http://localhost:8000/login.php`.
 
 ---
 
@@ -126,23 +129,27 @@ Follow these steps to get the application running locally.
 
 **Q2: How did you prevent SQL Injection? Can you show me an example?**
 **A:** SQL injection was prevented by exclusively using **parameterized queries**. In this method, the SQL command and the user data are sent to the database server separately. For example, in `login.php`:
+
 ```php
 $sql = "SELECT * FROM users WHERE username = $1";
 $result = pg_query_params($db_conn, $sql, [$username]);
 ```
+
 The `$username` variable is treated as pure data and can never be executed as a SQL command, making injection impossible.
 
 **Q3: What is the security benefit of the `-t public` flag when running the server?**
-**A:** This is one of the most important security features of the architecture. It sets the web server's "document root" to the `public/` directory. This means the server can *only* see and serve files located inside `public/`. Sensitive files containing credentials (`config/db.php`) or application logic (`includes/auth_check.php`) are located outside this directory, making them completely inaccessible from the web, thus preventing direct access and information leaks.
+**A:** This is one of the most important security features of the architecture. It sets the web server's "document root" to the `public/` directory. This means the server can _only_ see and serve files located inside `public/`. Sensitive files containing credentials (`config/db.php`) or application logic (`includes/auth_check.php`) are located outside this directory, making them completely inaccessible from the web, thus preventing direct access and information leaks.
 
 **Q4: How does the application know if a user is a 'lecturer' or a 'student', and how does it restrict access?**
 **A:** This is handled by a combination of session data and a gatekeeper script.
+
 1.  Upon successful login, the user's `role` ('lecturer' or 'student') is stored in the `$_SESSION` array.
 2.  Every protected page includes `auth_check.php` at the top.
 3.  A page can define a `$required_role`. The `auth_check.php` script checks if `$_SESSION['role']` matches the `$required_role`. If it doesn't, it terminates the script with a "403 Forbidden" error, effectively locking the user out.
 
 **Q5: What makes `password_hash()` more secure than older methods like MD5 or SHA1?**
 **A:** `password_hash()` is superior for three main reasons:
+
 1.  **It's Adaptive (Cost Factor):** It is intentionally slow, and its slowness can be increased over time as computing power grows. This makes brute-force attacks much more difficult and expensive.
 2.  **It's Salted Automatically:** It generates a unique, random "salt" for each password. This means even if two users have the same password, their stored hashes will be different, making "rainbow table" attacks ineffective.
 3.  **It's a One-Way Algorithm:** The original password cannot be reverse-engineered from the hash.
