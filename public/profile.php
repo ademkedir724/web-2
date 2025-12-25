@@ -104,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
 ?>
 
 <h1>User Profile</h1>
+<div style="margin-bottom: 1.5rem;"><button onclick="history.back()" class="button-secondary">&laquo; Go Back</button></div>
 
 <?php if ($error): ?>
     <p class="message error"><?php echo htmlspecialchars($error); ?></p>

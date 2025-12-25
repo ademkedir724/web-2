@@ -48,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <div class="content-card">
     <h1>Create New Subject</h1>
+<div style="margin-bottom: 1.5rem;"><button onclick="history.back()" class="button-secondary">&laquo; Go Back</button></div>
 
     <form action="create_subject.php" method="POST">
         <div>
