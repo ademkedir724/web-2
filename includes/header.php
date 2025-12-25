@@ -17,12 +17,15 @@ if (session_status() === PHP_SESSION_NONE) {
         <nav>
             <a href="/">Home</a>
             <?php if (isset($_SESSION['user_id'])): ?>
-                <?php if ($_SESSION['role'] === 'lecturer'): ?>
+                <?php if ($_SESSION['role'] === 'admin'): ?>
+                    <a href="/admin/dashboard.php">Admin Dashboard</a>
+                <?php elseif ($_SESSION['role'] === 'lecturer'): ?>
                     <a href="/lecturer/dashboard.php">Lecturer Dashboard</a>
                     <a href="/lecturer/create_subject.php">Create Subject</a>
                 <?php elseif ($_SESSION['role'] === 'student'): ?>
                     <a href="/student/dashboard.php">Student Dashboard</a>
                 <?php endif; ?>
+                <a href="/profile.php">Profile</a>
                 <a href="/logout.php">Logout (<?php echo htmlspecialchars($_SESSION['username']); ?>)</a>
             <?php else: ?>
                 <a href="/login.php">Login</a>
