@@ -53,10 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 session_regenerate_id(true);
 
                 // Role-based redirection.
-                if ($user['role'] === 'lecturer') {
-                    header('Location: lecturer/dashboard.php');
+                if ($user['role'] === 'admin') {
+                    header('Location: /admin/dashboard.php');
+                } elseif ($user['role'] === 'lecturer') {
+                    header('Location: /lecturer/dashboard.php');
                 } else {
-                    header('Location: student/dashboard.php');
+                    header('Location: /student/dashboard.php');
                 }
                 exit();
             }
